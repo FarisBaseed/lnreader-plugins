@@ -1,0 +1,38 @@
+name: Publish Kol Novel Fixed
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v6
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Install Dependencies
+        run: npm ci --omit=dev --ignore-scripts
+      - name: Build Kol Novel Fixed
+        run: |
+          npm run build:compile
+          cp .js/plugins/arabic/kolnovel-fixed.js /tmp/kolnovel-fixed.js
+          rm -rf .js/plugins
+          mkdir -p .js/plugins/arabic
+          cp /tmp/kolnovel-fixed.js .js/plugins/arabic/kolnovel-fixed.js
+          BRANCH=kolnovel-fixed-build npm run build:manifest
+          mkdir -p .js/src/plugins/arabic
+          cp .js/plugins/arabic/kolnovel-fixed.js .js/src/plugins/arabic/
+      - name: Publish Fixed Plugin
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git read-tree --empty
+          git add -f .dist/plugins.json
+          git add -f .dist/plugins.min.json
+          git add -f .js/src/plugins/arabic/kolnovel-fixed.js
+          git add -f public/static/multisrc/lightnovelwp/kolnovel/icon.png
+          commit=$(git commit-tree "$(git write-tree)" -m "Publish Kol Novel Fixed")
+          git push --force origin "$commit:refs/heads/kolnovel-fixed-build"
