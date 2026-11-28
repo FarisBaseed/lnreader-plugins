@@ -4,9 +4,9 @@ import { Plugin } from '@/types/plugin';
 import { Filters, FilterTypes } from '@libs/filterInputs';
 
 class Sunovels implements Plugin.PagePlugin {
-  id = 'sunovels';
-  name = 'Sunovels';
-  version = '1.0.2';
+  id = 'sunovels-fixed';
+  name = 'Sunovels Fixed';
+  version = '1.0.3';
   icon = 'src/ar/sunovels/icon.png';
   site = 'https://sunovels.com/';
 
@@ -194,21 +194,14 @@ class Sunovels implements Plugin.PagePlugin {
     const result = await fetchApi(new URL(chapterUrl, this.site).toString());
     const body = await result.text();
     const loadedCheerio = parseHTML(body);
-    let chapterText = '';
-    loadedCheerio('div.chapter-content').each((idx, ele) => {
-      loadedCheerio(ele)
-        .find('p')
-        .not('.d-none')
-        .each((idx, textEle) => {
-          chapterText +=
-            loadedCheerio(textEle)
-              .map((_, pEle) => loadedCheerio(pEle).text().trim())
-              .get()
-              .join(' ') + ' ';
-        });
-    });
-    chapterText = chapterText.trim();
-    return chapterText;
+
+    return loadedCheerio('div.chapter-content p')
+      .not('.d-none')
+      .map((_, el) => {
+        return '<p>' + (loadedCheerio(el).html() ?? '') + '</p>';
+      })
+      .get()
+      .join('\n');
   }
 
   async searchNovels(
