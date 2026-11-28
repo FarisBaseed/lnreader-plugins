@@ -1,0 +1,11 @@
+[
+	{
+		"id": "sunovels-fixed",
+		"name": "Sunovels Fixed",
+		"site": "https://sunovels.com/",
+		"lang": "‎العربية",
+		"version": "1.0.3",
+		"url": "https://raw.githubusercontent.com/FarisBaseed/lnreader-plugins/sunovels-fixed-build/.js/src/plugins/arabic/sunovels.js",
+		"iconUrl": "https://raw.githubusercontent.com/FarisBaseed/lnreader-plugins/sunovels-fixed-build/public/static/src/ar/sunovels/icon.png"
+	}
+]
